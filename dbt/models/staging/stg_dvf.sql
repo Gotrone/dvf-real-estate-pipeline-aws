@@ -1,6 +1,6 @@
 -- One row per DVF line, typed. No business filtering here.
 with src as (
-    select * from read_parquet('{{ env_var("DVF_BRONZE_GLOB", "../data/bronze/**/*.parquet") }}', hive_partitioning = true)
+    select * from {{ bronze_relation() }}
 )
 select
     id_mutation,
