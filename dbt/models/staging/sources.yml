@@ -1,0 +1,8 @@
+version: 2
+sources:
+  # Used on Athena only (on DuckDB the Parquet files are read directly, see macros/portable.sql).
+  # The table is created by sql/athena/01_create_bronze_table.sql, not by dbt.
+  - name: bronze
+    schema: "{{ env_var('DVF_GLUE_DATABASE', 'dvf_pipeline_db') }}"
+    tables:
+      - name: dvf_bronze

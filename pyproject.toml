@@ -7,6 +7,7 @@ dependencies = ["duckdb>=1.1", "requests>=2.31"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6", "dbt-duckdb>=1.9"]
+aws = ["dbt-athena>=1.9"]
 
 [project.scripts]
 dvf = "dvf_pipeline.cli:main"

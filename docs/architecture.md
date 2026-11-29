@@ -23,7 +23,7 @@ flowchart LR
 | Terraform for S3 / Glue / Athena / budget | Applied in `eu-north-1` (Milestone 3) |
 | Bronze on S3, Glue catalog table, Athena queries | Done by hand for one department-year, no crawler (Milestone 3) |
 | S3 raw upload | Not written yet |
-| dbt on Athena | Planned (Milestone 4) |
+| dbt on Athena | SQL portable, profile written, not run yet (Milestone 4) |
 | Airflow orchestration | Planned (Milestone 5) |
 
 ## Star schema

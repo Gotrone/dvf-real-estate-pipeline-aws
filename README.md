@@ -4,10 +4,10 @@ Data pipeline on French property transactions ([DVF open data](https://www.data.
 modelled as a star schema and designed for an AWS lakehouse (S3, Glue Data Catalog, Athena),
 with dbt, Terraform and GitHub Actions.
 
-> **Status: work in progress (Milestone 3 of 6).** The star-schema models and the CI run on
+> **Status: work in progress (Milestone 4 of 6, in progress).** The star-schema models and the CI run on
 > DuckDB, on real data for one department and one year (Herault, 2024), not on the full
 > dataset. The AWS base (S3, Glue database, Athena workgroup, budget) is deployed, and the
-> bronze layer can be queried in Athena. **dbt does not run on AWS yet.** See the roadmap below.
+> bronze layer can be queried in Athena. **The dbt models are made portable to Athena but have not been run there yet** (see [docs/dbt-on-athena.md](docs/dbt-on-athena.md)). See the roadmap below.
 
 ## Goal
 
@@ -145,7 +145,7 @@ available in Athena yet.
 | 1 | Local ingestion, bronze Parquet, dbt star schema, tests, CI | Done (on fixture) |
 | 2 | Run on real DVF for one department, data-quality profiling and fixes | Done on one department-year (heuristic dedup and outlier rules, no external validation) |
 | 3 | AWS: apply Terraform, upload bronze to S3, Glue catalog, Athena queries | Done on one department-year, manual steps |
-| 4 | dbt on Athena (`dbt-athena`), incremental models | Next |
+| 4 | dbt on Athena (`dbt-athena`), incremental models | In progress: SQL portable and Athena profile written, first Athena run pending |
 | 5 | Airflow orchestration (local Docker first) | Planned |
 | 6 | Cost report, docs, optional Spark/Glue job comparison | Planned |
 
@@ -158,7 +158,7 @@ does not block spending. Deploying is a manual step (see [terraform/README.md](t
 
 ```
 src/dvf_pipeline/   download + CSV -> Parquet
-dbt/                staging + marts (DuckDB profile)
+dbt/                staging + marts (DuckDB and Athena profiles)
 terraform/          S3, Glue database, Athena workgroup, budget
 tests/              pytest + synthetic fixture
 sql/athena/         Athena table definition and checks
