@@ -10,3 +10,5 @@ models:
       +materialized: view
     marts:
       +materialized: table
+      +table_type: hive      # Athena only: Parquet table in S3 gold/; ignored by DuckDB
+      +format: parquet

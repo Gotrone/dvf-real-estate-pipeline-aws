@@ -1,5 +1,7 @@
-# Local profile: DuckDB reads the Parquet bronze layer. An Athena profile (dbt-athena)
-# is planned for the AWS milestone; the SQL is kept to the common subset where possible.
+# local: DuckDB reads the Parquet bronze layer (default, used by CI).
+# athena: dbt-athena builds the models in Athena (run it from AWS CloudShell, see
+# docs/dbt-on-athena.md). Region, bucket and schema come from environment variables
+# so that no account-specific value is committed.
 dvf:
   target: local
   outputs:
@@ -7,3 +9,13 @@ dvf:
       type: duckdb
       path: ../data/dvf.duckdb
       threads: 4
+    athena:
+      type: athena
+      region_name: "{{ env_var('AWS_REGION', 'eu-north-1') }}"
+      database: awsdatacatalog
+      schema: "{{ env_var('DVF_DBT_SCHEMA', 'dvf_gold') }}"
+      work_group: "{{ env_var('DVF_ATHENA_WORKGROUP', 'dvf-pipeline-wg') }}"
+      s3_staging_dir: "s3://{{ env_var('DVF_LAKE_BUCKET', 'unset') }}/athena-results/"
+      s3_data_dir: "s3://{{ env_var('DVF_LAKE_BUCKET', 'unset') }}/gold/"
+      s3_data_naming: schema_table
+      threads: 2
