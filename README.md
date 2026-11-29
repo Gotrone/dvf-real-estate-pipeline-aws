@@ -4,10 +4,10 @@ Data pipeline on French property transactions ([DVF open data](https://www.data.
 modelled as a star schema and designed for an AWS lakehouse (S3, Glue Data Catalog, Athena),
 with dbt, Terraform and GitHub Actions.
 
-> **Status: work in progress (Milestone 4 of 6, in progress).** The star-schema models and the CI run on
+> **Status: work in progress (Milestone 4 of 6 done, 5 next).** The star-schema models and the CI run on
 > DuckDB, on real data for one department and one year (Herault, 2024), not on the full
 > dataset. The AWS base (S3, Glue database, Athena workgroup, budget) is deployed, and the
-> bronze layer can be queried in Athena. **The dbt models are made portable to Athena but have not been run there yet** (see [docs/dbt-on-athena.md](docs/dbt-on-athena.md)). See the roadmap below.
+> bronze layer can be queried in Athena. **The dbt models run on Athena** (`dbt build`, 28 of 28 tests pass; see [docs/dbt-on-athena.md](docs/dbt-on-athena.md)). Orchestration is still manual. See the roadmap below.
 
 ## Goal
 
@@ -135,8 +135,19 @@ region is passed as a variable: `-var region=eu-north-1`.
 | Raw lines / distinct mutations | 69,651 / 29,565 | 69,651 / 29,565 | 49,167 bytes |
 | Eligible lines / sales | 60,775 / 26,652 | 60,775 / 26,652 | 178,403 bytes |
 
-These checks cover the bronze layer only. `fact_sale` and price-per-m² figures are not
-available in Athena yet.
+## dbt on Athena (Herault 2024)
+
+`dbt build --target athena`, run from CloudShell in `eu-north-1`: 4 tables and 1 view built,
+28 of 28 tests pass. Results match the local DuckDB run:
+
+| Check | Local | Athena |
+|---|---|---|
+| `fact_sale` rows | 26,652 | 26,652 |
+| Mixed use / multi-commune / price outlier | 361 / 105 / 194 | 361 / 105 / 194 |
+
+A count over `fact_sale` scans 1,364 bytes (small Parquet table). The first run needed a C
+compiler in CloudShell to install `dbt-athena` (`mmh3` dependency). Models are full refresh;
+incremental models and a multi-year load are not done.
 
 ## Roadmap
 
@@ -145,7 +156,7 @@ available in Athena yet.
 | 1 | Local ingestion, bronze Parquet, dbt star schema, tests, CI | Done (on fixture) |
 | 2 | Run on real DVF for one department, data-quality profiling and fixes | Done on one department-year (heuristic dedup and outlier rules, no external validation) |
 | 3 | AWS: apply Terraform, upload bronze to S3, Glue catalog, Athena queries | Done on one department-year, manual steps |
-| 4 | dbt on Athena (`dbt-athena`), incremental models | In progress: SQL portable and Athena profile written, first Athena run pending |
+| 4 | dbt on Athena (`dbt-athena`), incremental models | Done for one department-year (full refresh, no incremental models yet) |
 | 5 | Airflow orchestration (local Docker first) | Planned |
 | 6 | Cost report, docs, optional Spark/Glue job comparison | Planned |
 
