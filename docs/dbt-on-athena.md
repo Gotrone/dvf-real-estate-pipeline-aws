@@ -1,8 +1,8 @@
 # Running the dbt models on Athena
 
-Status: the models are written to run on both DuckDB (local, CI) and Athena. The DuckDB run
-is tested in CI. **The Athena run has not been executed yet**; the checks below are what to
-do and compare once it is.
+Status: the models run on both DuckDB (local, CI) and Athena. The DuckDB run is tested in
+CI. The Athena run was done by hand from CloudShell on 2026-11-29 (28 of 28 tests pass,
+`fact_sale` = 26,652 rows, same flag counts as local). It is not automated in CI.
 
 ## What changed to make the SQL portable
 
@@ -17,6 +17,9 @@ Athena engine v3 (Trino) supports the rest: `try_cast`, `bool_or`, `is distinct 
 `values ... as t(...)`, window functions.
 
 ## Run (from AWS CloudShell, same account and region as Terraform)
+
+CloudShell has no C compiler or Python headers by default; `pip install dbt-athena` fails
+building `mmh3` until `sudo dnf install -y gcc python3.13-devel` is run.
 
 ```bash
 git clone https://github.com/Gotrone/dvf-real-estate-pipeline-aws && cd dvf-real-estate-pipeline-aws
