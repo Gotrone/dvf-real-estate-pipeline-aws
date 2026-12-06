@@ -1,0 +1,17 @@
+# Local Airflow (single container, SQLite metadata DB). For development only.
+# Start:  docker compose -f airflow/docker-compose.yml up --build
+# UI:     http://localhost:8080  (user admin, password printed in the container logs)
+services:
+  airflow:
+    build:
+      context: ..
+      dockerfile: airflow/Dockerfile
+    command: standalone
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      PYTHONPATH: /opt/dvf/src
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/dvf/airflow/dags
+    volumes:
+      - ..:/opt/dvf
