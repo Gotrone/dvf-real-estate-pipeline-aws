@@ -4,7 +4,7 @@ Data pipeline on French property transactions ([DVF open data](https://www.data.
 modelled as a star schema and designed for an AWS lakehouse (S3, Glue Data Catalog, Athena),
 with dbt, Terraform and GitHub Actions.
 
-> **Status: work in progress (Milestone 4 of 6 done, 5 next).** The star-schema models and the CI run on
+> **Status: work in progress (Milestone 5 of 6 done, 6 next).** The star-schema models and the CI run on
 > DuckDB, on real data for one department and one year (Herault, 2024), not on the full
 > dataset. The AWS base (S3, Glue database, Athena workgroup, budget) is deployed, and the
 > bronze layer can be queried in Athena. **The dbt models run on Athena** (`dbt build`, 28 of 28 tests pass; see [docs/dbt-on-athena.md](docs/dbt-on-athena.md)). Orchestration is still manual. See the roadmap below.
@@ -157,7 +157,7 @@ incremental models and a multi-year load are not done.
 | 2 | Run on real DVF for one department, data-quality profiling and fixes | Done on one department-year (heuristic dedup and outlier rules, no external validation) |
 | 3 | AWS: apply Terraform, upload bronze to S3, Glue catalog, Athena queries | Done on one department-year, manual steps |
 | 4 | dbt on Athena (`dbt-athena`), incremental models | Done for one department-year (full refresh, no incremental models yet) |
-| 5 | Airflow orchestration (local Docker first) | Local DAG written (download, bronze, dbt on DuckDB); tested on the fixture only, see [airflow/README.md](airflow/README.md) |
+| 5 | Airflow orchestration (local Docker first) | Done locally: Airflow DAG with a `local` (DuckDB) and an `athena` target, tasks tested one by one, not the full scheduler run, see [airflow/README.md](airflow/README.md) |
 | 6 | Cost report, docs, optional Spark/Glue job comparison | Planned |
 
 ## Cost control

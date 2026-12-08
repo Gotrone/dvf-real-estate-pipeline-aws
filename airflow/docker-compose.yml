@@ -12,6 +12,10 @@ services:
     environment:
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       PYTHONPATH: /opt/dvf/src
+      AWS_PROFILE: dvf-agent
+      AWS_DEFAULT_REGION: eu-north-1
       AIRFLOW__CORE__DAGS_FOLDER: /opt/dvf/airflow/dags
     volumes:
       - ..:/opt/dvf
+      # Credentials are read from the host profile, read-only; nothing is copied into the image.
+      - ${USERPROFILE:-${HOME}}/.aws:/home/airflow/.aws:ro
