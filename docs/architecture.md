@@ -29,6 +29,8 @@ flowchart LR
 
 ## Star schema
 
+The same diagram, with the dimension columns, is in the [README](../README.md#data-model).
+
 ```mermaid
 erDiagram
     fact_sale }o--|| dim_date : date_key
