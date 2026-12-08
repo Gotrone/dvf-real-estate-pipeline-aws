@@ -56,7 +56,8 @@ price by the number of lines; a dbt test (`assert_sale_total_not_duplicated`) gu
 
 ## Where the gold tables live
 
-The dbt tables of `dvf_gold` are written under `athena-results/queries/tables/` (the Athena
-workgroup enforces its result location), not under `gold/`. The 7-day expiration rule on
-`athena-results/queries/` also matches them, so they are only kept alive by being rebuilt on every
-run. See the open issue in [cost-report.md](cost-report.md).
+The dbt tables of `dvf_gold` are written under `gold/dvf_gold/<table>` in the lake bucket. The
+Athena workgroup does not enforce its configuration (`enforce_workgroup_configuration = false`),
+so the dbt profile's `s3_data_dir` applies. Query results go to `athena-results/queries/` and
+expire after 7 days; the gold tables are not subject to that rule. See
+[cost-report.md](cost-report.md).
