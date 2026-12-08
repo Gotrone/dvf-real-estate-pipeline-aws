@@ -25,14 +25,15 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "lake" {
   }
 }
 
-# Athena query results are temporary: expire them to keep storage at ~0.
+# Athena query results are temporary: expire them to keep storage at ~0. Only the queries/ prefix
+# expires: dbt tables (athena-results/tables/) are data, not results.
 resource "aws_s3_bucket_lifecycle_configuration" "lake" {
   bucket = aws_s3_bucket.lake.id
   rule {
     id     = "expire-athena-results"
     status = "Enabled"
     filter {
-      prefix = "athena-results/"
+      prefix = "athena-results/queries/"
     }
     expiration {
       days = 7
@@ -50,7 +51,7 @@ resource "aws_athena_workgroup" "dvf" {
     enforce_workgroup_configuration = true
     bytes_scanned_cutoff_per_query  = var.athena_scan_limit_bytes
     result_configuration {
-      output_location = "s3://${aws_s3_bucket.lake.bucket}/athena-results/"
+      output_location = "s3://${aws_s3_bucket.lake.bucket}/athena-results/queries/"
     }
   }
 }

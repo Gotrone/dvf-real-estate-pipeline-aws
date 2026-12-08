@@ -53,3 +53,10 @@ erDiagram
 Grain of `fact_sale`: one row per sale (`id_mutation`). DVF repeats the total price on every
 line of a sale, so lines are aggregated first. A naive sum over lines would multiply the
 price by the number of lines; a dbt test (`assert_sale_total_not_duplicated`) guards that.
+
+## Where the gold tables live
+
+The dbt tables of `dvf_gold` are written under `athena-results/queries/tables/` (the Athena
+workgroup enforces its result location), not under `gold/`. The 7-day expiration rule on
+`athena-results/queries/` also matches them, so they are only kept alive by being rebuilt on every
+run. See the open issue in [cost-report.md](cost-report.md).

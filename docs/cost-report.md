@@ -52,17 +52,30 @@ are not part of the current stack and are not estimated here.
   the relevant files.
 - **Workgroup cap of 1 GiB scanned per query** (enforced): a runaway query costs at most about
   0.005 USD.
-- **Athena results expire after 7 days** (S3 lifecycle rule on `athena-results/`).
+- **Athena results expire after 7 days** (S3 lifecycle rule on `athena-results/queries/`; it also matches the dbt tables, see the open issue below).
 - **Monthly budget of 5 USD** with an e-mail alert at 80% (an alert, not a block).
 
-## Finding to keep in mind
+## Finding to keep in mind (open issue)
 
-The dbt gold tables (`dvf_gold`) are stored under `athena-results/tables/` (the workgroup's
-enforced result location overrides the `gold/` directory set in the dbt profile), which is
-covered by the 7-day expiration rule. The tables are rebuilt by each DAG run, so this works in
-practice, but an old gold table would lose its data files after a week. Fix options (not done
-here, it needs a Terraform change): exclude `athena-results/tables/` from the lifecycle rule, or
-stop enforcing the workgroup output location for dbt.
+The dbt gold tables (`dvf_gold`) are stored under the workgroup's enforced result location, not
+under the `gold/` directory set in the dbt profile. Before 2026-12-08 that was
+`athena-results/tables/`; the 7-day expiration rule covered it.
+
+On 2026-12-08 the result location and the expiration rule were both moved to
+`athena-results/queries/` (Terraform, 2 in-place changes). **This did not fix the problem**: after
+the change, a `dbt build` placed `dvf_gold.fact_sale` at
+`athena-results/queries/tables/<id>`, which is still covered by the rule. dbt appears to derive
+the table location from the workgroup output location, so any prefix chosen for results also
+holds the tables.
+
+Consequence: an old gold table would lose its data files after 7 days. It works in practice
+because each DAG run rebuilds the tables. Options to fix it properly (not done, each needs a
+decision):
+
+1. Stop enforcing the workgroup configuration so the `gold/` directory of the dbt profile is used
+   (this also drops the enforced output location; the per-query scan cap stays).
+2. Keep the enforced location but remove the expiration rule and clean old query results by hand.
+3. Add expiration rules on the dated result prefixes (`queries/<year>/`) only.
 
 ## Regenerate
 
