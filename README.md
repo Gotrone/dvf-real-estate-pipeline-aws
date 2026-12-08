@@ -7,7 +7,7 @@ with dbt, Terraform and GitHub Actions.
 > **Status: work in progress (Milestone 5 of 6 done, 6 next).** The star-schema models and the CI run on
 > DuckDB, on real data for one department and one year (Herault, 2024), not on the full
 > dataset. The AWS base (S3, Glue database, Athena workgroup, budget) is deployed, and the
-> bronze layer can be queried in Athena. **The dbt models run on Athena** (`dbt build`, 28 of 28 tests pass; see [docs/dbt-on-athena.md](docs/dbt-on-athena.md)). Orchestration is still manual. See the roadmap below.
+> bronze layer can be queried in Athena. **The dbt models run on Athena** (`dbt build`, 28 of 28 tests pass; see [docs/dbt-on-athena.md](docs/dbt-on-athena.md)). Orchestration runs locally in Airflow (Docker) for the same single department-year; see [airflow/README.md](airflow/README.md) and [docs/cost-report.md](docs/cost-report.md). See the roadmap below.
 
 ## Goal
 
@@ -34,7 +34,7 @@ data modelling, data-quality testing, infrastructure as code and CI on real, imp
 | 2 | Storage | Convert to Parquet, partitioned by year and department (bronze layer) | `dvf bronze` to local Parquet | S3 `bronze/`, registered in the Glue Data Catalog |
 | 3 | Transformation | With dbt: type the columns in staging (prices as `decimal(14,2)`), then, while building `fact_sale`, deduplicate dwellings and land and flag mixed-use, multi-commune and price-outlier sales, with data-quality tests | dbt on DuckDB | dbt on Athena |
 | 4 | Modelling and querying | Star schema: `fact_sale` with `dim_date`, `dim_commune`, `dim_property_type`, queried in SQL | DuckDB | Athena over S3 `gold/` |
-| 5 | Orchestration | Run the steps on a schedule | Manual commands | Airflow (later) |
+| 5 | Orchestration | Run the steps in order, on demand | Local Airflow DAG (no schedule, one department-year) | Airflow |
 
 ## Architecture
 
@@ -158,7 +158,7 @@ incremental models and a multi-year load are not done.
 | 3 | AWS: apply Terraform, upload bronze to S3, Glue catalog, Athena queries | Done on one department-year, manual steps |
 | 4 | dbt on Athena (`dbt-athena`), incremental models | Done for one department-year (full refresh, no incremental models yet) |
 | 5 | Airflow orchestration (local Docker first) | Done locally: Airflow DAG with a `local` (DuckDB) and an `athena` target, tasks tested one by one, not the full scheduler run, see [airflow/README.md](airflow/README.md) |
-| 6 | Cost report, docs, optional Spark/Glue job comparison | Planned |
+| 6 | Cost report, docs, optional Spark/Glue job comparison | Cost report done ([docs/cost-report.md](docs/cost-report.md)); Spark/Glue comparison not started |
 
 ## Cost control
 

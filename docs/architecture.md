@@ -22,9 +22,10 @@ flowchart LR
 | CI (lint, tests, dbt, terraform validate) | Done (Milestone 1) |
 | Terraform for S3 / Glue / Athena / budget | Applied in `eu-north-1` (Milestone 3) |
 | Bronze on S3, Glue catalog table, Athena queries | Done by hand for one department-year, no crawler (Milestone 3) |
-| S3 raw upload | Not written yet |
-| dbt on Athena | SQL portable, profile written, not run yet (Milestone 4) |
-| Airflow orchestration | Planned (Milestone 5) |
+| S3 raw upload | Not written yet (the DAG uploads the bronze Parquet only) |
+| dbt on Athena | Done for one department-year (Milestone 4) |
+| Airflow orchestration | Local Docker DAG, `local` and `athena` targets, one department-year, no schedule (Milestone 5) |
+| Cost report | `docs/cost-report.md` and `scripts/cost_report.py` (Milestone 6) |
 
 ## Star schema
 
