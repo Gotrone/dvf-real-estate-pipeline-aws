@@ -157,7 +157,7 @@ incremental models and a multi-year load are not done.
 | 2 | Run on real DVF for one department, data-quality profiling and fixes | Done on one department-year (heuristic dedup and outlier rules, no external validation) |
 | 3 | AWS: apply Terraform, upload bronze to S3, Glue catalog, Athena queries | Done on one department-year, manual steps |
 | 4 | dbt on Athena (`dbt-athena`), incremental models | Done for one department-year (full refresh, no incremental models yet) |
-| 5 | Airflow orchestration (local Docker first) | Done locally: Airflow DAG with a `local` (DuckDB) and an `athena` target, tasks tested one by one, not the full scheduler run, see [airflow/README.md](airflow/README.md) |
+| 5 | Airflow orchestration (local Docker first) | Done locally: Airflow DAG with a `local` (DuckDB) and an `athena` target, full DAG tested with `airflow dags test` on both targets, not triggered through the scheduler, see [airflow/README.md](airflow/README.md) |
 | 6 | Cost report, docs, optional Spark/Glue job comparison | Cost report done ([docs/cost-report.md](docs/cost-report.md)); Spark/Glue comparison not started |
 
 ## Cost control
