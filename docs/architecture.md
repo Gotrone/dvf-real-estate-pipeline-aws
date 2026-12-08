@@ -22,9 +22,10 @@ flowchart LR
 | CI (lint, tests, dbt, terraform validate) | Done (Milestone 1) |
 | Terraform for S3 / Glue / Athena / budget | Applied in `eu-north-1` (Milestone 3) |
 | Bronze on S3, Glue catalog table, Athena queries | Done by hand for one department-year, no crawler (Milestone 3) |
-| S3 raw upload | Not written yet |
-| dbt on Athena | SQL portable, profile written, not run yet (Milestone 4) |
-| Airflow orchestration | Planned (Milestone 5) |
+| S3 raw upload | Not written yet (the DAG uploads the bronze Parquet only) |
+| dbt on Athena | Done for one department-year (Milestone 4) |
+| Airflow orchestration | Local Docker DAG, `local` and `athena` targets, one department-year, no schedule (Milestone 5) |
+| Cost report | `docs/cost-report.md` and `scripts/cost_report.py` (Milestone 6) |
 
 ## Star schema
 
@@ -52,3 +53,10 @@ erDiagram
 Grain of `fact_sale`: one row per sale (`id_mutation`). DVF repeats the total price on every
 line of a sale, so lines are aggregated first. A naive sum over lines would multiply the
 price by the number of lines; a dbt test (`assert_sale_total_not_duplicated`) guards that.
+
+## Where the gold tables live
+
+The dbt tables of `dvf_gold` are written under `athena-results/queries/tables/` (the Athena
+workgroup enforces its result location), not under `gold/`. The 7-day expiration rule on
+`athena-results/queries/` also matches them, so they are only kept alive by being rebuilt on every
+run. See the open issue in [cost-report.md](cost-report.md).
