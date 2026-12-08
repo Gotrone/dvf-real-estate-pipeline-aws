@@ -4,7 +4,7 @@ Data pipeline on French property transactions ([DVF open data](https://www.data.
 modelled as a star schema and designed for an AWS lakehouse (S3, Glue Data Catalog, Athena),
 with dbt, Terraform and GitHub Actions.
 
-> **Status: work in progress (Milestone 5 of 6 done, 6 next).** The star-schema models and the CI run on
+> **Status: work in progress (Milestones 1 to 5 done, milestone 6 partly done: cost report written, optional Spark/Glue comparison not started).** The star-schema models and the CI run on
 > DuckDB, on real data for one department and one year (Herault, 2024), not on the full
 > dataset. The AWS base (S3, Glue database, Athena workgroup, budget) is deployed, and the
 > bronze layer can be queried in Athena. **The dbt models run on Athena** (`dbt build`, 28 of 28 tests pass; see [docs/dbt-on-athena.md](docs/dbt-on-athena.md)). Orchestration runs locally in Airflow (Docker) for the same single department-year; see [airflow/README.md](airflow/README.md) and [docs/cost-report.md](docs/cost-report.md). See the roadmap below.
