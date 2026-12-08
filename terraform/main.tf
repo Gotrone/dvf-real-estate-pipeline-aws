@@ -48,7 +48,7 @@ resource "aws_glue_catalog_database" "dvf" {
 resource "aws_athena_workgroup" "dvf" {
   name = "${var.project}-wg"
   configuration {
-    enforce_workgroup_configuration = true
+    enforce_workgroup_configuration = false
     bytes_scanned_cutoff_per_query  = var.athena_scan_limit_bytes
     result_configuration {
       output_location = "s3://${aws_s3_bucket.lake.bucket}/athena-results/queries/"

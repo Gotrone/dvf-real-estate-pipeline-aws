@@ -52,30 +52,25 @@ are not part of the current stack and are not estimated here.
   the relevant files.
 - **Workgroup cap of 1 GiB scanned per query** (enforced): a runaway query costs at most about
   0.005 USD.
-- **Athena results expire after 7 days** (S3 lifecycle rule on `athena-results/queries/`; it also matches the dbt tables, see the open issue below).
+- **Athena results expire after 7 days** (S3 lifecycle rule on `athena-results/queries/`).
 - **Monthly budget of 5 USD** with an e-mail alert at 80% (an alert, not a block).
 
-## Finding to keep in mind (open issue)
+## Gold table location (resolved 2026-12-08)
 
-The dbt gold tables (`dvf_gold`) are stored under the workgroup's enforced result location, not
-under the `gold/` directory set in the dbt profile. Before 2026-12-08 that was
-`athena-results/tables/`; the 7-day expiration rule covered it.
+The dbt gold tables used to live under the workgroup's enforced result location
+(`athena-results/`), which is covered by the 7-day expiration rule. Moving the results to
+`athena-results/queries/` did not help, because dbt derives the table location from that
+location. The fix was to set `enforce_workgroup_configuration = false` on the workgroup
+(Terraform, 1 in-place change): the `s3_data_dir` of the dbt profile is now honoured, and
+`dvf_gold.fact_sale` is at `s3://<lake>/gold/dvf_gold/fact_sale` (checked in the Glue catalog;
+`dbt build` 28/28 PASS, 26,652 rows). The per-query scan cap (1 GiB) is unchanged. Query
+results still go to `athena-results/queries/` and expire after 7 days.
 
-On 2026-12-08 the result location and the expiration rule were both moved to
-`athena-results/queries/` (Terraform, 2 in-place changes). **This did not fix the problem**: after
-the change, a `dbt build` placed `dvf_gold.fact_sale` at
-`athena-results/queries/tables/<id>`, which is still covered by the rule. dbt appears to derive
-the table location from the workgroup output location, so any prefix chosen for results also
-holds the tables.
+Trade-off: the workgroup no longer forces its result location on clients; a client that sets
+its own location is not constrained.
 
-Consequence: an old gold table would lose its data files after 7 days. It works in practice
-because each DAG run rebuilds the tables. Options to fix it properly (not done, each needs a
-decision):
-
-1. Stop enforcing the workgroup configuration so the `gold/` directory of the dbt profile is used
-   (this also drops the enforced output location; the per-query scan cap stays).
-2. Keep the enforced location but remove the expiration rule and clean old query results by hand.
-3. Add expiration rules on the dated result prefixes (`queries/<year>/`) only.
+Leftover files of the previous tables remain under `athena-results/queries/tables/` and expire on
+their own within 7 days; no Glue table points to them any more.
 
 ## Regenerate
 
