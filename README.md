@@ -75,6 +75,46 @@ Design decisions: [docs/decisions/](docs/decisions/).
 ## Data model
 
 `fact_sale` (grain: one sale) with `dim_date`, `dim_commune`, `dim_property_type`.
+
+Star schema (grain: one row per sale; the three flags mark sales to exclude from price analyses).
+
+```mermaid
+erDiagram
+    dim_date ||--o{ fact_sale : "date_key"
+    dim_commune ||--o{ fact_sale : "commune_code"
+    dim_property_type ||--o{ fact_sale : "property_type_key"
+    fact_sale {
+        string sale_id PK
+        int date_key FK
+        string commune_code FK
+        string property_type_key FK
+        number sale_value_eur
+        number built_area_m2
+        int dwelling_units
+        number land_area_m2
+        number price_per_m2
+        boolean is_mixed_use
+        boolean is_multi_commune
+        boolean is_price_outlier
+    }
+    dim_date {
+        int date_key PK
+        date date_day
+        int year
+        int quarter
+        int month
+    }
+    dim_commune {
+        string commune_code PK
+        string commune_name
+        string department_code
+    }
+    dim_property_type {
+        string property_type_key PK
+        string property_type_label
+    }
+```
+
 Business rules (only sales, positive price, price not duplicated across lines, built area
 from houses and apartments only, surfaces deduplicated) are in
 `dbt/models/marts/fact_sale.sql`, with dbt tests on the main ones.
