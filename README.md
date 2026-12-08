@@ -56,15 +56,21 @@ data modelling, data-quality testing, infrastructure as code and CI on real, imp
 
 ```mermaid
 flowchart LR
-    A[data.gouv.fr DVF CSV] --> B[(S3 raw)]
-    B --> C[(S3 bronze Parquet<br/>year/department)]
-    C --> D[Glue Catalog + Athena]
-    D -->|dbt| E[(Gold star schema)]
-    G[Airflow] -.-> B
+    A[data.gouv.fr<br/>DVF CSV] -->|dvf download| B[Raw CSV.gz<br/>local]
+    B -->|dvf bronze| C[Bronze Parquet<br/>year / department]
+    C -->|upload_bronze| D[(S3 lake<br/>bronze/)]
+    D -->|Glue table + MSCK REPAIR| E[Athena]
+    E -->|dbt build| F[(Gold star schema<br/>S3 gold/)]
+    C -->|dbt build, DuckDB| G[(Local DuckDB)]
+    H[Airflow DAG<br/>local Docker] -.->|orchestrates| B
+    I[Terraform<br/>S3, Glue, Athena, budget] -.->|provisions| D
+    J[GitHub Actions<br/>lint, tests, dbt, terraform validate] -.-> C
 ```
 
+The DAG chooses DuckDB or Athena with its `target` parameter. Raw CSV is not uploaded to S3.
+
 Details and per-component status: [docs/architecture.md](docs/architecture.md).
-Why this dataset: [ADR 0001](docs/decisions/0001-dataset-and-stack.md).
+Design decisions: [docs/decisions/](docs/decisions/).
 
 ## Data model
 
@@ -89,6 +95,10 @@ dvf download --year 2024 --department 34
 dvf bronze --input data/raw/dvf_2024_34.csv.gz --year 2024 --department 34
 cd dbt && dbt build --profiles-dir .
 ```
+
+Run the whole chain with Airflow in Docker (DuckDB or Athena target): see
+[airflow/README.md](airflow/README.md). The Athena target needs an AWS profile and a deployed
+stack ([terraform/README.md](terraform/README.md)).
 
 The download is not exercised in CI (CI uses the synthetic fixture in `tests/fixtures/`,
 which is not real data). It was run manually for Herault, 2024.
@@ -176,6 +186,28 @@ incremental models and a multi-year load are not done.
 | 5 | Airflow orchestration (local Docker first) | Done locally: Airflow DAG with a `local` (DuckDB) and an `athena` target, full DAG tested with `airflow dags test` on both targets, not triggered through the scheduler, see [airflow/README.md](airflow/README.md) |
 | 6 | Cost report, docs, optional Spark/Glue job comparison | Cost report done ([docs/cost-report.md](docs/cost-report.md)); Spark/Glue comparison not started |
 
+## Known limitations
+
+- One department and one year (Herault, 2024) only: no multi-year or national load yet.
+- Costs are computed from measured usage, not from the AWS invoice; national figures are estimates.
+- The Airflow DAG runs locally and on demand; it was tested with `airflow dags test`, not
+  triggered by the scheduler, and `download` is not covered by CI.
+- Deduplication and outlier rules are heuristics, with no external validation.
+- dbt models are rebuilt in full (no incremental models).
+- The Terraform stack is applied by hand; there is no automated deployment.
+
+## Documentation
+
+| Document | Content |
+|---|---|
+| [docs/README.md](docs/README.md) | Index of all documents |
+| [docs/architecture.md](docs/architecture.md) | Components and their status |
+| [docs/decisions/](docs/decisions/) | Architecture decision records |
+| [docs/dbt-on-athena.md](docs/dbt-on-athena.md) | Running dbt on Athena |
+| [docs/terraform-state-backend.md](docs/terraform-state-backend.md) | Terraform state in S3 |
+| [docs/cost-report.md](docs/cost-report.md) | Measured costs and projections |
+| [airflow/README.md](airflow/README.md) | Local orchestration |
+
 ## Cost control
 
 Terraform sets an Athena per-query scan cap (1 GiB) and a monthly budget alert. The alert
@@ -187,6 +219,9 @@ does not block spending. Deploying is a manual step (see [terraform/README.md](t
 src/dvf_pipeline/   download + CSV -> Parquet
 dbt/                staging + marts (DuckDB and Athena profiles)
 terraform/          S3, Glue database, Athena workgroup, budget
+airflow/            local Airflow (Docker) DAG
+scripts/            cost report script
+docs/               architecture, decisions, reports
 tests/              pytest + synthetic fixture
 sql/athena/         Athena table definition and checks
 .github/workflows/  CI
