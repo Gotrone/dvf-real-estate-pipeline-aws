@@ -1,4 +1,4 @@
-# Real-estate sales data pipeline on AWS (French DVF open data)
+# Real-estate data pipeline on AWS
 
 Data pipeline on French property sales from DVF (*Demandes de Valeurs Foncières*, the public register
 of real-estate sales, published as [open data](https://www.data.gouv.fr/fr/datasets/demandes-de-valeurs-foncieres-geolocalisees/)),
