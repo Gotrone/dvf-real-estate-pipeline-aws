@@ -36,8 +36,8 @@ the final model is meant to answer with plain SQL:
 - Which sales are atypical (mixed use, several communes, implausible price) and should be
   excluded from price analyses?
 
-No analysis queries are published yet, and only 2024 has been processed, so comparing years
-is still to come.
+Example queries and their results for 2024 are in [Example analysis](#example-analysis-herault-2024);
+only 2024 has been processed, so comparing years is still to come.
 
 The project is also a learning exercise: its purpose is to practise lakehouse layering,
 data modelling, data-quality testing, infrastructure as code and CI on real, imperfect data.
@@ -117,7 +117,29 @@ erDiagram
 
 Business rules (only sales, positive price, price not duplicated across lines, built area
 from houses and apartments only, surfaces deduplicated) are in
-`dbt/models/marts/fact_sale.sql`, with dbt tests on the main ones.
+`dbt/models/marts/fact_sale.sql`, with dbt tests on the main ones. Column definitions: [docs/data-dictionary.md](docs/data-dictionary.md).
+
+## Example analysis (Herault, 2024)
+
+Two queries on the gold tables, run on Athena ([sql/athena/03_analysis.sql](sql/athena/03_analysis.sql)),
+with the result tables in [docs/data/](docs/data/).
+
+![Median price per m2 by commune](docs/img/median_price_per_m2.png)
+
+![Sales per month](docs/img/sales_per_month.png)
+
+What the data shows:
+
+- Median price per m2 (communes with at least 10 sales, excluding mixed-use, multi-commune and
+  outlier sales): 52 communes for apartments, 177 for houses.
+- La Grande-Motte is the highest for both (apartments about 5,364 EUR/m2, houses about
+  6,051 EUR/m2); Graissessac is the lowest for both (about 500 and 1,031 EUR/m2).
+- Coastal and Montpellier-area communes are at the top; inland communes are at the bottom.
+- 26,652 sales in total, from 1,845 in January to 2,820 in December.
+
+Limits: deduplication and exclusion thresholds are heuristics that were not validated against an
+external source; medians for communes near the 10-sale threshold are fragile; one department and
+one year only, so no trend can be read from it.
 
 ## Quick start (local, no AWS needed)
 
@@ -243,6 +265,7 @@ incremental models and a multi-year load are not done.
 | [docs/README.md](docs/README.md) | Index of all documents |
 | [docs/architecture.md](docs/architecture.md) | Components and their status |
 | [docs/decisions/](docs/decisions/) | Architecture decision records |
+| [docs/data-dictionary.md](docs/data-dictionary.md) | Columns of the gold tables |
 | [docs/dbt-on-athena.md](docs/dbt-on-athena.md) | Running dbt on Athena |
 | [docs/terraform-state-backend.md](docs/terraform-state-backend.md) | Terraform state in S3 |
 | [docs/cost-report.md](docs/cost-report.md) | Measured costs and projections |
