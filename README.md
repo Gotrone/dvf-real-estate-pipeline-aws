@@ -1,16 +1,16 @@
 # dvf-real-estate-pipeline-aws
 
 Data pipeline on French property transactions ([DVF open data](https://www.data.gouv.fr/fr/datasets/demandes-de-valeurs-foncieres-geolocalisees/)),
-modelled as a star schema and designed for an AWS lakehouse (S3, Glue Data Catalog, Athena),
+modelled as a star schema and built on an AWS lakehouse (S3, Glue Data Catalog, Athena),
 with dbt, Terraform and GitHub Actions.
 
-> **Status: work in progress (milestones 1 to 6 done for one department and one year, Herault 2024).**
+> **Status: completed (milestones 1 to 6 done) for one department and one year, Herault 2024.**
 > The star-schema models and the CI run on DuckDB, on real data for that single department-year,
 > not on the full dataset. The AWS base (S3, Glue database, Athena workgroup, budget) is deployed
 > with its Terraform state in S3, and **the dbt models run on Athena** (`dbt build`, 28 of 28 tests
 > pass; see [docs/dbt-on-athena.md](docs/dbt-on-athena.md)). An Airflow DAG (local Docker) runs the
 > whole chain on DuckDB or on Athena; see [airflow/README.md](airflow/README.md). Measured costs
-> are in [docs/cost-report.md](docs/cost-report.md). Not done yet: a multi-year or national load,
+> are in [docs/cost-report.md](docs/cost-report.md). Out of scope for this version: a multi-year or national load,
 > incremental models, a scheduler-triggered run, and the optional Spark/Glue comparison.
 
 ## Results so far (Herault, 2024)
@@ -44,13 +44,13 @@ data modelling, data-quality testing, infrastructure as code and CI on real, imp
 
 ### Pipeline steps
 
-| # | Step | What it does | Local (today) | On AWS (bronze done, rest planned) |
+| # | Step | What it does | Local (today) | On AWS |
 |---|---|---|---|---|
-| 1 | Ingestion | Download the geolocated DVF CSV (derived from the official DVF data) from data.gouv.fr, one file per department and year | `dvf download` | Files uploaded to S3 `raw/` (upload not written yet) |
+| 1 | Ingestion | Download the geolocated DVF CSV (derived from the official DVF data) from data.gouv.fr, one file per department and year | `dvf download` | Not uploaded: only the bronze Parquet goes to S3 |
 | 2 | Storage | Convert to Parquet, partitioned by year and department (bronze layer) | `dvf bronze` to local Parquet | S3 `bronze/`, registered in the Glue Data Catalog |
 | 3 | Transformation | With dbt: type the columns in staging (prices as `decimal(14,2)`), then, while building `fact_sale`, deduplicate dwellings and land and flag mixed-use, multi-commune and price-outlier sales, with data-quality tests | dbt on DuckDB | dbt on Athena |
 | 4 | Modelling and querying | Star schema: `fact_sale` with `dim_date`, `dim_commune`, `dim_property_type`, queried in SQL | DuckDB | Athena over S3 `gold/` |
-| 5 | Orchestration | Run the steps in order, on demand | Local Airflow DAG (no schedule, one department-year) | Airflow |
+| 5 | Orchestration | Run the steps in order, on demand | Local Airflow DAG (no schedule, one department-year) | Airflow (local Docker, on demand) |
 
 ## Architecture
 
