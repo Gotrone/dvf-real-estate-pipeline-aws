@@ -4,7 +4,7 @@ Data pipeline on French property transactions ([DVF open data](https://www.data.
 modelled as a star schema and built on an AWS lakehouse (S3, Glue Data Catalog, Athena),
 with dbt, Terraform and GitHub Actions.
 
-> **Status: completed (milestones 1 to 6 done) for one department and one year, Herault 2024.**
+> **Scope: one department and one year (Herault, 2024), milestones 1 to 6 done.**
 > The star-schema models and the CI run on DuckDB, on real data for that single department-year,
 > not on the full dataset. The AWS base (S3, Glue database, Athena workgroup, budget) is deployed
 > with its Terraform state in S3, and **the dbt models run on Athena** (`dbt build`, 28 of 28 tests
