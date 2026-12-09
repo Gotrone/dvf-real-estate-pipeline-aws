@@ -22,7 +22,7 @@ CloudShell has no C compiler or Python headers by default; `pip install dbt-athe
 building `mmh3` until `sudo dnf install -y gcc python3.13-devel` is run.
 
 ```bash
-git clone https://github.com/Gotrone/dvf-real-estate-pipeline-aws && cd dvf-real-estate-pipeline-aws
+git clone https://github.com/pierrick-vignal/dvf-real-estate-pipeline-aws && cd dvf-real-estate-pipeline-aws
 python3 -m venv .venv && source .venv/bin/activate
 pip install "dbt-athena>=1.9"
 export AWS_REGION=eu-north-1
