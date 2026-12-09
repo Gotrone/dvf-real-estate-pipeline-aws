@@ -1,6 +1,7 @@
-# dvf-real-estate-pipeline-aws
+# Real-estate sales data pipeline on AWS (French DVF open data)
 
-Data pipeline on French property transactions ([DVF open data](https://www.data.gouv.fr/fr/datasets/demandes-de-valeurs-foncieres-geolocalisees/)),
+Data pipeline on French property sales from DVF (*Demandes de Valeurs Foncières*, the public register
+of real-estate sales, published as [open data](https://www.data.gouv.fr/fr/datasets/demandes-de-valeurs-foncieres-geolocalisees/)),
 modelled as a star schema and built on an AWS lakehouse (S3, Glue Data Catalog, Athena),
 with dbt, Terraform and GitHub Actions.
 
