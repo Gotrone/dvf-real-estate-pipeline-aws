@@ -117,7 +117,7 @@ erDiagram
 
 Business rules (only sales, positive price, price not duplicated across lines, built area
 from houses and apartments only, surfaces deduplicated) are in
-`dbt/models/marts/fact_sale.sql`, with dbt tests on the main ones.
+`dbt/models/marts/fact_sale.sql`, with dbt tests on the main ones. Column definitions: [docs/data-dictionary.md](docs/data-dictionary.md).
 
 ## Example analysis (Herault, 2024)
 
@@ -265,6 +265,7 @@ incremental models and a multi-year load are not done.
 | [docs/README.md](docs/README.md) | Index of all documents |
 | [docs/architecture.md](docs/architecture.md) | Components and their status |
 | [docs/decisions/](docs/decisions/) | Architecture decision records |
+| [docs/data-dictionary.md](docs/data-dictionary.md) | Columns of the gold tables |
 | [docs/dbt-on-athena.md](docs/dbt-on-athena.md) | Running dbt on Athena |
 | [docs/terraform-state-backend.md](docs/terraform-state-backend.md) | Terraform state in S3 |
 | [docs/cost-report.md](docs/cost-report.md) | Measured costs and projections |
