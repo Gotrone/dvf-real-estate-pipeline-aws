@@ -5,6 +5,7 @@
 | [architecture.md](architecture.md) | Data flow, status of each component, star schema, where the gold tables live |
 | [dbt-on-athena.md](dbt-on-athena.md) | How the dbt models run on Athena and what was verified |
 | [terraform-state-backend.md](terraform-state-backend.md) | Bootstrap of the S3 state bucket and how to use the backend |
+| [../sql/athena/03_analysis.sql](../sql/athena/03_analysis.sql), [data/](data/), [img/](img/) | Example analysis queries, their result tables and charts (shown in the README) |
 | [cost-report.md](cost-report.md) | Measured Athena and S3 usage, projections (estimates), cost levers |
 | [../airflow/README.md](../airflow/README.md) | Local Airflow DAG, targets, what was tested |
 | [../terraform/README.md](../terraform/README.md) | Terraform resources and deployment steps |
