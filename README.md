@@ -4,16 +4,16 @@ Data pipeline on French property transactions ([DVF open data](https://www.data.
 modelled as a star schema and built on an AWS lakehouse (S3, Glue Data Catalog, Athena),
 with dbt, Terraform and GitHub Actions.
 
-> **Scope: one department and one year (Herault, 2024), milestones 1 to 6 done.**
-> The star-schema models and the CI run on DuckDB, on real data for that single department-year,
-> not on the full dataset. The AWS base (S3, Glue database, Athena workgroup, budget) is deployed
-> with its Terraform state in S3, and **the dbt models run on Athena** (`dbt build`, 28 of 28 tests
-> pass; see [docs/dbt-on-athena.md](docs/dbt-on-athena.md)). An Airflow DAG (local Docker) runs the
-> whole chain on DuckDB or on Athena; see [airflow/README.md](airflow/README.md). Measured costs
-> are in [docs/cost-report.md](docs/cost-report.md). Out of scope for this version: a multi-year or national load,
-> incremental models, a scheduler-triggered run, and the optional Spark/Glue comparison.
+> **Scope.** One department and one year (Herault, 2024), on real data, not the full dataset.
+> The star-schema models and the CI run on DuckDB, and the dbt models also run on Athena
+> (`dbt build`, 28 of 28 tests pass; see [docs/dbt-on-athena.md](docs/dbt-on-athena.md)). The AWS base
+> (S3, Glue database, Athena workgroup, budget) is deployed with its Terraform state in S3.
+> An Airflow DAG (local Docker) runs the whole chain on DuckDB or on Athena; see
+> [airflow/README.md](airflow/README.md). Measured costs are in [docs/cost-report.md](docs/cost-report.md).
+> Out of scope: a multi-year or national load, incremental models, a scheduler-triggered run,
+> and a Spark/Glue comparison.
 
-## Results so far (Herault, 2024)
+## Results (Herault, 2024)
 
 | Measure | Value |
 |---|---|
@@ -237,7 +237,7 @@ A count over `fact_sale` scans 1,364 bytes (small Parquet table). The first run 
 compiler in CloudShell to install `dbt-athena` (`mmh3` dependency). Models are full refresh;
 incremental models and a multi-year load are not done.
 
-## Roadmap
+## Milestones
 
 | # | Milestone | State |
 |---|---|---|
